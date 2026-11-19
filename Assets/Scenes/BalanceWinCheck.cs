@@ -23,11 +23,40 @@ public class BalanceWinCheck : MonoBehaviour
 
     float timer;
     bool won;
+void Awake()
+{
+    if (!controller) controller = GetComponent<ScaleController>();
 
-    void Update()
+    if (!leftScale || !rightScale)
     {
-        bool bothLoaded = leftScale.TotalWeight >= minWeightPerSide
-                       && rightScale.TotalWeight >= minWeightPerSide;
+        var scales = GetComponentsInChildren<Scale>();
+        if (scales.Length >= 2)
+        {
+            leftScale = scales[0];
+            rightScale = scales[1];
+        }
+        else
+        {
+            Debug.LogError($"BalanceWinCheck expected 2 Scale components under {name}, found {scales.Length}.", this);
+        }
+    }
+}
+
+void Update()
+{
+    if (!controller || !leftScale || !rightScale)
+    {
+        Debug.LogError(
+            $"BalanceWinCheck is missing references: " +
+            $"controller={(controller ? "ok" : "EMPTY")}, " +
+            $"leftScale={(leftScale ? "ok" : "EMPTY")}, " +
+            $"rightScale={(rightScale ? "ok" : "EMPTY")}", this);
+        enabled = false; // stop spamming the console every frame
+        return;
+    }
+
+    bool bothLoaded = leftScale.TotalWeight >= minWeightPerSide
+                   && rightScale.TotalWeight >= minWeightPerSide;
 
         bool level = bothLoaded
                   && Mathf.Abs(controller.WeightDifference) <= tolerance;
