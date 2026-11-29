@@ -13,7 +13,6 @@ public class EarthquakeTrainerManager : MonoBehaviour
     public Transform head;              // Main Camera
     public TaskObject emergencyKit;
     public TaskObject phone;
-    public SafeZone[] safeZones;
     public HapticImpulsePlayer[] hapticPlayers;   // left + right controller/hand
 
     [Header("UI (all optional)")]
@@ -181,14 +180,8 @@ public class EarthquakeTrainerManager : MonoBehaviour
     // ---------------- Helpers ----------------
     bool IsProtected()
     {
-        Vector3 p = head.position;
-        float headHeight = p.y - xrOrigin.position.y;   // assumes Floor tracking origin
-        foreach (var z in safeZones)
-        {
-            if (!z || !z.Contains(p)) continue;
-            if (z.type == SafeZone.Type.UnderFurniture || headHeight < crouchHeight) return true;
-        }
-        return false;
+        float headHeight = head.position.y - xrOrigin.position.y;   // assumes Floor tracking origin
+        return headHeight < crouchHeight;
     }
 
     void FireQuake(float duration, float magnitude, float hapticStrength)
