@@ -14,6 +14,7 @@ public class EarthquakeTrainerManager : MonoBehaviour
     public Transform xrOrigin;          // XR Origin Hands (XR Rig)
     public Transform head;              // Main Camera
     public TaskObject emergencyKit;
+    public TaskObject phone;
     public SafeZone[] safeZones;
     public HapticImpulsePlayer[] hapticPlayers;   // left + right controller/hand
 
@@ -415,11 +416,16 @@ public class EarthquakeTrainerManager : MonoBehaviour
     {
         Vector3 p = head.position;
         float headHeight = p.y - xrOrigin.position.y;   // assumes Floor tracking origin
-        if (safeZones == null) return false;
-        foreach (var z in safeZones)
+        if (headHeight < crouchHeight)
+            return true;
+
+        if (safeZones != null)
         {
-            if (!z || !z.Contains(p)) continue;
-            if (z.type == SafeZone.Type.UnderFurniture || headHeight < crouchHeight) return true;
+            foreach (var z in safeZones)
+            {
+                if (!z || !z.Contains(p)) continue;
+                if (z.type == SafeZone.Type.UnderFurniture) return true;
+            }
         }
         return false;
     }
