@@ -25,8 +25,27 @@ public class PlayerHealth : MonoBehaviour
 
     public void ResetHealth()
     {
-        Health = maxHealth;
-        onHealthChanged.Invoke(1f);
+        SetHealth(maxHealth);
+    }
+
+    public void SetHealth(float value)
+    {
+        Health = Mathf.Clamp(value, 0f, maxHealth);
+        onHealthChanged.Invoke(maxHealth > 0f ? Health / maxHealth : 0f);
+    }
+
+    public void ApplyDamage(float amount)
+    {
+        if (amount <= 0f || Health <= 0f) return;
+
+        SetHealth(Health - amount);
+        onHit.Invoke();
+        if (Health <= 0f) onDeath.Invoke();
+    }
+
+    public void Heal(float amount)
+    {
+        if (amount > 0f) SetHealth(Health + amount);
     }
 
     void OnTriggerEnter(Collider other)
@@ -40,9 +59,6 @@ public class PlayerHealth : MonoBehaviour
         if (speed < minImpactSpeed) return;
 
         lastHitTime = Time.time;
-        Health = Mathf.Max(0f, Health - speed * damagePerSpeed);
-        onHealthChanged.Invoke(Health / maxHealth);
-        onHit.Invoke();
-        if (Health <= 0f) onDeath.Invoke();
+        ApplyDamage(speed * damagePerSpeed);
     }
 }

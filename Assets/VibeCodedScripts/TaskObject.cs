@@ -9,8 +9,8 @@ public class TaskObject : MonoBehaviour
 {
     public bool Grabbed { get; private set; }
     public bool Used { get; private set; }
-    public UnityEvent onGrabbed;
-    public UnityEvent onUsed;   // hook phone ring/dial tone or kit sound here
+    public UnityEvent onGrabbed = new UnityEvent();
+    public UnityEvent onUsed = new UnityEvent();   // hook phone ring/dial tone or kit sound here
 
     void Awake()
     {
